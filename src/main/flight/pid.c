@@ -1000,6 +1000,15 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
         squareManualOverride
     );
 
+    DEBUG_SET(DEBUG_SQUARE, 0,
+        group2SquareState.active ? 1 : 0);
+    DEBUG_SET(DEBUG_SQUARE, 1,
+        lrintf(group2SquareState.rollTarget * 100.0f));
+    DEBUG_SET(DEBUG_SQUARE, 2,
+        lrintf(group2SquareState.pitchTarget * 100.0f));
+    DEBUG_SET(DEBUG_SQUARE, 3,
+        group2SquareState.phase);
+
     float group2LqrOutput[2] = {0};
     bool group2LqrValid[2] = {false};
 #endif

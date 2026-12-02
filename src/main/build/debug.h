@@ -108,6 +108,7 @@ typedef enum {
     DEBUG_FAILSAFE,
     DEBUG_DSHOT_TELEMETRY_COUNTS,
     DEBUG_LQR,
+    DEBUG_SQUARE,
     DEBUG_COUNT
 } debugType_e;
 
