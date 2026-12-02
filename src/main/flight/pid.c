@@ -1,4 +1,7 @@
 #include "flight/lqr.h"
+#include "flight/square_flight.h"
+#include "flight/failsafe.h"
+#include "rx/rx.h"
 /*
  * This file is part of Cleanflight and Betaflight.
  *
@@ -850,6 +853,8 @@ static const lqrAxisGains_t group2LqrGains[2] = {
 };
 
 static lqrSwitchState_t group2LqrSwitchState = {0};
+static squareFlightState_t group2SquareState = {0};
+
 
 #endif
 
@@ -973,6 +978,28 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
 #endif
 
 #if GROUP2_LQR_ENABLED && defined(USE_ACC)
+    const bool squareManualOverride =
+        fabsf(getRcDeflection(FD_ROLL)) > 0.15f ||
+        fabsf(getRcDeflection(FD_PITCH)) > 0.15f ||
+        fabsf(getRcDeflection(FD_YAW)) > 0.15f;
+
+    const bool squareBenchAllowed =
+        !ARMING_FLAG(ARMED) &&
+        FLIGHT_MODE(ANGLE_MODE) &&
+        IS_RC_MODE_ACTIVE(BOXUSER1) &&
+        rxIsReceivingSignal() &&
+        !failsafeIsActive() &&
+        !gyroOverflowDetected();
+
+    squareFlightUpdate(
+        &group2SquareState,
+        currentTimeUs,
+        !ARMING_FLAG(ARMED),
+        IS_RC_MODE_ACTIVE(BOXUSER2),
+        squareBenchAllowed,
+        squareManualOverride
+    );
+
     float group2LqrOutput[2] = {0};
     bool group2LqrValid[2] = {false};
 #endif

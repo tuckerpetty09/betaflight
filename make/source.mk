@@ -101,6 +101,7 @@ COMMON_SRC = \
             flight/mixer_tricopter.c \
             flight/pid.c \
             flight/lqr.c \
+            flight/square_flight.c \
             flight/pid_init.c \
             flight/rpm_filter.c \
             flight/servos.c \
@@ -266,6 +267,7 @@ SPEED_OPTIMISED_SRC := $(SPEED_OPTIMISED_SRC) \
             flight/mixer.c \
             flight/pid.c \
             flight/lqr.c \
+            flight/square_flight.c \
             flight/rpm_filter.c \
             rx/ibus.c \
             rx/rx.c \
