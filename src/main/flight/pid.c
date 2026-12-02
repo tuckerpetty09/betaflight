@@ -1245,6 +1245,8 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
     }
 
 #if GROUP2_LQR_ENABLED && defined(USE_ACC)
+    bool group2LqrApplied = false;
+
     if (group2LqrActive) {
         if (group2LqrValid[FD_ROLL]
             && group2LqrValid[FD_PITCH]
@@ -1261,6 +1263,7 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
                 pidData[axis].Sum =
                     limitedTorque * GROUP2_LQR_PID_SUM_PER_NM;
             }
+            group2LqrApplied = true;
         } else {
             lqrForceFallback(&group2LqrSwitchState);
         }
@@ -1281,6 +1284,67 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
     } else if (pidRuntime.zeroThrottleItermReset) {
         pidResetIterm();
     }
+
+#if GROUP2_LQR_ENABLED && defined(USE_ACC)
+    const bool lqrOutputEnabled =
+        group2LqrApplied &&
+        pidRuntime.pidStabilisationEnabled &&
+        !gyroOverflowDetected();
+
+    if (!ARMING_FLAG(ARMED) && debugMode == DEBUG_LQR) {
+        float diagnosticOutput[2] = {0};
+        bool diagnosticValid[2] = {false};
+
+        if (IS_RC_MODE_ACTIVE(BOXUSER1)
+            && FLIGHT_MODE(ANGLE_MODE)
+            && !gyroOverflowDetected()) {
+
+            for (int axis = FD_ROLL; axis <= FD_PITCH; ++axis) {
+                const lqrAxisState_t state = {
+                    .angle = ((attitude.raw[axis] - angleTrim->raw[axis])
+                        / 10.0f) * (M_PIf / 180.0f),
+                    .rate = gyro.gyroADCf[axis]
+                        * (M_PIf / 180.0f)
+                };
+
+                diagnosticValid[axis] = lqrCalculateAxis(
+                    state,
+                    0.0f,
+                    group2LqrGains[axis],
+                    &diagnosticOutput[axis]
+                );
+            }
+        }
+
+        const bool diagnosticActive =
+            diagnosticValid[FD_ROLL] &&
+            diagnosticValid[FD_PITCH];
+
+        DEBUG_SET(DEBUG_LQR, 0, diagnosticActive ? 2 : 0);
+
+        DEBUG_SET(DEBUG_LQR, 1, diagnosticActive ?
+            lrintf(constrainf(diagnosticOutput[FD_ROLL],
+                -0.003f, 0.003f)
+                * GROUP2_LQR_PID_SUM_PER_NM * 100.0f) : 0);
+
+        DEBUG_SET(DEBUG_LQR, 2, diagnosticActive ?
+            lrintf(constrainf(diagnosticOutput[FD_PITCH],
+                -0.003f, 0.003f)
+                * GROUP2_LQR_PID_SUM_PER_NM * 100.0f) : 0);
+
+        DEBUG_SET(DEBUG_LQR, 3,
+            group2LqrSwitchState.lockedOut ? 1 : 0);
+
+    } else {
+        DEBUG_SET(DEBUG_LQR, 0, lqrOutputEnabled ? 1 : 0);
+    DEBUG_SET(DEBUG_LQR, 1, lqrOutputEnabled ?
+        lrintf(pidData[FD_ROLL].Sum * 100.0f) : 0);
+    DEBUG_SET(DEBUG_LQR, 2, lqrOutputEnabled ?
+        lrintf(pidData[FD_PITCH].Sum * 100.0f) : 0);
+    DEBUG_SET(DEBUG_LQR, 3,
+        group2LqrSwitchState.lockedOut ? 1 : 0);
+    }
+#endif
 }
 
 bool crashRecoveryModeActive(void)

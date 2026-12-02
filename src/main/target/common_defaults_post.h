@@ -171,21 +171,57 @@
 #ifdef SPI_FULL_RECONFIGURABILITY
 
 #ifdef USE_SPI_DEVICE_1
+#ifndef SPI1_SCK_PIN
+#ifndef SPI1_SCK_PIN
 #define SPI1_SCK_PIN    NONE
+#endif
+#endif
+#ifndef SPI1_MISO_PIN
+#ifndef SPI1_MISO_PIN
 #define SPI1_MISO_PIN   NONE
+#endif
+#endif
+#ifndef SPI1_MOSI_PIN
+#ifndef SPI1_MOSI_PIN
 #define SPI1_MOSI_PIN   NONE
+#endif
+#endif
 #endif
 
 #ifdef USE_SPI_DEVICE_2
+#ifndef SPI2_SCK_PIN
+#ifndef SPI2_SCK_PIN
 #define SPI2_SCK_PIN    NONE
+#endif
+#endif
+#ifndef SPI2_MISO_PIN
+#ifndef SPI2_MISO_PIN
 #define SPI2_MISO_PIN   NONE
+#endif
+#endif
+#ifndef SPI2_MOSI_PIN
+#ifndef SPI2_MOSI_PIN
 #define SPI2_MOSI_PIN   NONE
+#endif
+#endif
 #endif
 
 #ifdef USE_SPI_DEVICE_3
+#ifndef SPI3_SCK_PIN
+#ifndef SPI3_SCK_PIN
 #define SPI3_SCK_PIN    NONE
+#endif
+#endif
+#ifndef SPI3_MISO_PIN
+#ifndef SPI3_MISO_PIN
 #define SPI3_MISO_PIN   NONE
+#endif
+#endif
+#ifndef SPI3_MOSI_PIN
+#ifndef SPI3_MOSI_PIN
 #define SPI3_MOSI_PIN   NONE
+#endif
+#endif
 #endif
 
 #ifdef USE_SPI_DEVICE_4

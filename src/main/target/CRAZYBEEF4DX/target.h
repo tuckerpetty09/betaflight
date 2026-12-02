@@ -29,10 +29,13 @@
 #define USE_I2C_DEVICE_3
 
 #define USE_UART1
-#define USE_UART2
-#define USE_UART6
+#define UART1_TX_PIN            PA9
+#define UART1_RX_PIN            PA10
 
-#define SERIAL_PORT_COUNT       (UNIFIED_SERIAL_PORT_COUNT + 3)
+
+#define USE_SOFTSERIAL1
+
+#define SERIAL_PORT_COUNT       4
 
 #define USE_INVERTER
 
@@ -61,10 +64,7 @@
 
 #define USE_VCP
 
-#define USE_SOFTSERIAL1
-#define USE_SOFTSERIAL2
 
-#define UNIFIED_SERIAL_PORT_COUNT       3
 
 #define USE_USB_DETECT
 
@@ -72,8 +72,42 @@
 
 #define USE_ADC
 
-#define USE_CUSTOM_DEFAULTS
 
 #define LED0_PIN                PC13
 #define BEEPER_PIN              PC15
 #define BEEPER_INVERTED
+
+// SPI1 - Gyroscope
+#define SPI1_SCK_PIN            PA5
+#define SPI1_MISO_PIN           PA6
+#define SPI1_MOSI_PIN           PA7
+
+// SPI2 - OSD and onboard flash
+#define SPI2_SCK_PIN            PB13
+#define SPI2_MISO_PIN           PB14
+#define SPI2_MOSI_PIN           PB15
+
+// SPI3 - Available peripheral
+#define SPI3_SCK_PIN            PB3
+#define SPI3_MISO_PIN           PB4
+#define SPI3_MOSI_PIN           PB5
+
+#define USE_MAX7456
+#define MAX7456_SPI_INSTANCE    SPI2
+#define MAX7456_SPI_CS_PIN      PB12
+#define USE_FLASH
+#define USE_FLASH_W25Q128FV
+
+#define GYRO_1_SPI_INSTANCE     SPI1
+#define GYRO_1_CS_PIN           PA4
+#define GYRO_1_EXTI_PIN         PA1
+
+// Onboard ELRS receiver configuration
+#define USE_SERIALRX
+#define USE_SERIALRX_CRSF
+#define DEFAULT_RX_FEATURE FEATURE_RX_SERIAL
+#define SERIALRX_PROVIDER SERIALRX_CRSF
+#define SERIALRX_UART SERIAL_PORT_USART2
+#define USE_UART2
+#define UART2_TX_PIN PA2
+#define UART2_RX_PIN PA3
