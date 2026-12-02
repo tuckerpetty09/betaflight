@@ -984,7 +984,17 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
         fabsf(getRcDeflection(FD_YAW)) > 0.15f;
 
     const bool squareBenchAllowed =
-        !ARMING_FLAG(ARMED) &&
+        ARMING_FLAG(ARMED) &&
+        group2LqrActive &&
+        pidRuntime.pidStabilisationEnabled &&
+        levelMode == LEVEL_MODE_RP &&
+        calculateThrottleStatus() == THROTTLE_HIGH &&
+        !pidRuntime.inCrashRecoveryMode &&
+        !launchControlActive &&
+#ifdef USE_YAW_SPIN_RECOVERY
+        !yawSpinActive &&
+#endif
+
         FLIGHT_MODE(ANGLE_MODE) &&
         IS_RC_MODE_ACTIVE(BOXUSER1) &&
         rxIsReceivingSignal() &&
@@ -994,7 +1004,7 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
     squareFlightUpdate(
         &group2SquareState,
         currentTimeUs,
-        !ARMING_FLAG(ARMED),
+        ARMING_FLAG(ARMED),
         IS_RC_MODE_ACTIVE(BOXUSER2),
         squareBenchAllowed,
         squareManualOverride
@@ -1030,6 +1040,12 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
             || (levelMode == LEVEL_MODE_RP && (axis == FD_ROLL || axis ==  FD_PITCH)) ) {
 #if GROUP2_LQR_ENABLED
             targetAngle = pidLevelTargetAngle(axis, pidProfile);
+
+            if (group2SquareState.active && group2LqrActive) {
+                targetAngle = axis == FD_ROLL ?
+                    group2SquareState.rollTarget :
+                    group2SquareState.pitchTarget;
+            }
 #endif
             currentPidSetpoint = pidLevel(axis, pidProfile, angleTrim, currentPidSetpoint, horizonLevelStrength);
             DEBUG_SET(DEBUG_ATTITUDE, axis - FD_ROLL + 2, currentPidSetpoint);
@@ -1343,9 +1359,15 @@ void FAST_CODE pidController(const pidProfile_t *pidProfile, timeUs_t currentTim
                         * (M_PIf / 180.0f)
                 };
 
+                const float squareTarget =
+                    group2SquareState.active ?
+                    (axis == FD_ROLL ?
+                        group2SquareState.rollTarget :
+                        group2SquareState.pitchTarget) : 0.0f;
+
                 diagnosticValid[axis] = lqrCalculateAxis(
                     state,
-                    0.0f,
+                    squareTarget * (M_PIf / 180.0f),
                     group2LqrGains[axis],
                     &diagnosticOutput[axis]
                 );
